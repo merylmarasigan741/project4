@@ -14,6 +14,8 @@ const locations = {
     'The Soraya': { lat: null, lng: null }
 };
 
+let locationNum = 2;
+
 /*
  * initMap
  * Called automatically by the Google Maps API once its script finishes loading
@@ -38,3 +40,23 @@ function initMap(){
 
 }
 
+function showBuildingName(){
+    if (locationNum < 3){
+        document.getElementById('JD').style.display = 'block';
+    }else if(locationNum < 4){
+        document.getElementById('Lib').style.display = 'block';
+    }else if(locationNum < 5){
+        document.getElementById('SRC').style.display = 'block';
+    }else if (locationNum < 6){
+        document.getElementById('VPAC').style.display = 'block';
+    }
+
+    locationNum++;
+
+}
+
+function selectBuilding(){};
+
+//let button 
+const button = document.getElementById('btn');
+button.addEventListener('click', showBuildingName);
