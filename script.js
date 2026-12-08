@@ -10,7 +10,8 @@ let map;
  *   Cypress Hall:       bl: 34.23605867644894, -118.53003197720588   tr: 34.23667956120127, -118.52932923844398
  *   Jacaranda Hall:     bl: 34.241030382170855, -118.52942697321267  tr: 34.241974956371344, -118.52789274965615
  *   University Library: bl: 34.23961793571661, -118.52986467619628   tr: 34.240345226646525, -118.52867377539367
- *   SRC:                bl: 34.23755724678933, -118.52547658224792   tr: 34.24057287615898, -118.5247899367401
+ *   SRC:                bl: 34.239361213544605, -118.52547658224792  tr: 34.24057287615898, -118.5247899367401
+ *                       (bl lat re-clicked: the original corner was south of the road below the SRC)
  *   The Soraya:         bl: 34.2358280609462, -118.52872842362464    tr: 34.236604168297006, -118.52755361607612
  *
  * Mapping to bounds: north = tr lat, south = bl lat, east = tr lng, west = bl lng
@@ -19,7 +20,7 @@ const locations = {
     'Cypress Hall': { north: 34.23668, south: 34.23606, east: -118.52933, west: -118.53003 },
     'Jacaranda Hall': { north: 34.24197, south: 34.24103, east: -118.52789, west: -118.52943 },
     'University Library': { north: 34.24035, south: 34.23962, east: -118.52867, west: -118.52986 },
-    'Student Recreation Center': { north: 34.24057, south: 34.23756, east: -118.52479, west: -118.52548 },
+    'Student Recreation Center': { north: 34.24057, south: 34.23936, east: -118.52479, west: -118.52548 },
     'The Soraya': { north: 34.23660, south: 34.23583, east: -118.52755, west: -118.52873 }
 };
 
@@ -27,6 +28,8 @@ const locations = {
 const locationIds = ['CY', 'JD', 'Lib', 'SRC', 'VPAC'];
 
 let locationNum = 0;
+
+let numCorrect = 0;
 
 /*
  * initMap
@@ -48,6 +51,13 @@ function initMap(){
         disableDoubleClickZoom: true, // don't allow map to be zoomed by double-clicking
         keyboardShortcuts: false, // don't allow map to be zoomed with keyboard
         disableDefaultUI: true, // don't show zoom buttons or map type selector
+        // hide all labels (building names, street names, icons) so the quiz isn't trivial
+        styles: [
+            {
+                elementType: 'labels',
+                stylers: [{ visibility: 'off' }]
+            }
+        ]
     }); 
 
     map.addListener('dblclick', (event) => {
@@ -86,13 +96,28 @@ function initMap(){
             clickable: false, // let later double-clicks pass through to the map
         });
 
+
         // Color the current location's name to match the result
         document.getElementById(locationIds[locationNum]).style.color = color;
+
+        // Update the score display
+        if (isCorrect) {
+            numCorrect++;
+        }
+        document.getElementById("score").textContent = numCorrect;
 
         // Move on to the next location and show its name
         locationNum++;
         if (locationNum < Object.keys(locations).length) {
             showBuildingName();
+        }
+
+        if (locationNum >= Object.keys(locations).length)   {
+            // All locations have been answered, so show the results
+            document.getElementById("score").textContent = numCorrect;
+            document.getElementById("results").style.display = 'block';
+
+            
         }
     });
 
@@ -106,9 +131,3 @@ function initMap(){
 function showBuildingName(){
     document.getElementById(locationIds[locationNum]).style.display = 'block';
 }
-
-function selectBuilding(){};
-
-//let button 
-const button = document.getElementById('btn');
-button.addEventListener('click', showBuildingName);
