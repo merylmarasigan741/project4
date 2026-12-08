@@ -32,11 +32,17 @@ function initMap(){
          */
         center: {lat: 34.2389, lng: -118.5274},
         zoom: 17,
+        gestureHandling: 'none', // don't allow map to be dragged
+        disableDoubleClickZoom: true, // don't allow map to be zoomed by double-clicking
+        keyboardShortcuts: false, // don't allow map to be zoomed with keyboard
+        disableDefaultUI: true, // don't show zoom buttons or map type selector
     }); 
 
-    map.addListener('click', (event) => {
+    map.addListener('dblclick', (event) => {
         console.log(`Clicked at: ${event.latLng.lat()}, ${event.latLng.lng()}`);
     });
+
+    //rectangle to be 
 
 }
 
