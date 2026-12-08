@@ -5,16 +5,28 @@ let map;
  * that logs event.latLng.lat() and event.latLng.lng() to the console, then
  * clicking each building's bottom-left (south-west) and top-right (north-east)
  * corners. Each box is drawn slightly larger than the building's outline.
+ *
+ * Raw corners (bl = bottom-left / south-west, tr = top-right / north-east):
+ *   Cypress Hall:       bl: 34.23605867644894, -118.53003197720588   tr: 34.23667956120127, -118.52932923844398
+ *   Jacaranda Hall:     bl: 34.241030382170855, -118.52942697321267  tr: 34.241974956371344, -118.52789274965615
+ *   University Library: bl: 34.23961793571661, -118.52986467619628   tr: 34.240345226646525, -118.52867377539367
+ *   SRC:                bl: 34.23755724678933, -118.52547658224792   tr: 34.24057287615898, -118.5247899367401
+ *   The Soraya:         bl: 34.2358280609462, -118.52872842362464    tr: 34.236604168297006, -118.52755361607612
+ *
+ * Mapping to bounds: north = tr lat, south = bl lat, east = tr lng, west = bl lng
  */
 const locations = {
-    'Cypress Hall': { lat: null , lng: null },
-    'Jacaranda Hall': { lat: 34.2411202364986, lng: -118.52892994880676 },
-    'University Library': { lat: null, lng: null },
-    'Student Recreation Center': { lat: null, lng: null },
-    'The Soraya': { lat: null, lng: null }
+    'Cypress Hall': { north: 34.23668, south: 34.23606, east: -118.52933, west: -118.53003 },
+    'Jacaranda Hall': { north: 34.24197, south: 34.24103, east: -118.52789, west: -118.52943 },
+    'University Library': { north: 34.24035, south: 34.23962, east: -118.52867, west: -118.52986 },
+    'Student Recreation Center': { north: 34.24057, south: 34.23756, east: -118.52479, west: -118.52548 },
+    'The Soraya': { north: 34.23660, south: 34.23583, east: -118.52755, west: -118.52873 }
 };
 
-let locationNum = 2;
+// ids of the location name <p> elements in index.html, in the same order as locations
+const locationIds = ['CY', 'JD', 'Lib', 'SRC', 'VPAC'];
+
+let locationNum = 0;
 
 /*
  * initMap
@@ -40,25 +52,59 @@ function initMap(){
 
     map.addListener('dblclick', (event) => {
         console.log(`Clicked at: ${event.latLng.lat()}, ${event.latLng.lng()}`);
+
+        // Look up the current building's bounds using locationNum as an index
+        // into the list of location names (0 = Cypress Hall, 4 = The Soraya)
+        const currentName = Object.keys(locations)[locationNum];
+        const currentBounds = locations[currentName];
+
+        // Stop once all 5 locations have been answered
+        if (locationNum >= Object.keys(locations).length) {
+            return;
+        }
+
+        // Build a LatLngBounds from the south-west and north-east corners
+        // so we can check whether the double-click landed inside the building
+        const buildingBounds = new google.maps.LatLngBounds(
+            { lat: currentBounds.south, lng: currentBounds.west },
+            { lat: currentBounds.north, lng: currentBounds.east }
+        );
+        const isCorrect = buildingBounds.contains(event.latLng);
+
+        // Green if the user found the building, red if not
+        const color = isCorrect ? "#00AA00" : "#FF0000";
+
+        // Draw the correct building's area in the chosen color
+        const rectangle = new google.maps.Rectangle({
+            strokeColor: color,
+            strokeOpacity: 0.8,
+            strokeWeight: 2,
+            fillColor: color,
+            fillOpacity: 0.35,
+            map,
+            bounds: currentBounds,
+            clickable: false, // let later double-clicks pass through to the map
+        });
+
+        // Color the current location's name to match the result
+        document.getElementById(locationIds[locationNum]).style.color = color;
+
+        // Move on to the next location and show its name
+        locationNum++;
+        if (locationNum < Object.keys(locations).length) {
+            showBuildingName();
+        }
     });
 
-    //rectangle to be 
+    
+
 
 }
 
+// Shows the name of the current location (locationNum) in the left panel.
+// locationNum is advanced in the dblclick listener after each answer.
 function showBuildingName(){
-    if (locationNum < 3){
-        document.getElementById('JD').style.display = 'block';
-    }else if(locationNum < 4){
-        document.getElementById('Lib').style.display = 'block';
-    }else if(locationNum < 5){
-        document.getElementById('SRC').style.display = 'block';
-    }else if (locationNum < 6){
-        document.getElementById('VPAC').style.display = 'block';
-    }
-
-    locationNum++;
-
+    document.getElementById(locationIds[locationNum]).style.display = 'block';
 }
 
 function selectBuilding(){};
