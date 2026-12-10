@@ -25,6 +25,12 @@ body{
     display:none;
 }
 
+/* Center the building names in the left panel (Cypress Hall has no .location class, so it's listed by id) */
+#CY,
+.location{
+    text-align: center;
+}
+
 /* Stopwatch-style timer box */
 #timer{
     display: flex;
