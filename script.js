@@ -94,7 +94,8 @@ function initMap(){
         const isCorrect = buildingBounds.contains(event.latLng);
 
         // Green if the user found the building, red if not
-        const color = isCorrect ? "#00AA00" : "#FF0000";
+        // (Google's own green/red, dark enough to read as text on the white name cards)
+        const color = isCorrect ? "#188038" : "#d93025";
 
         // Draw the correct building's area in the chosen color
         const rectangle = new google.maps.Rectangle({
